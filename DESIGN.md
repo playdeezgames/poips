@@ -17,6 +17,8 @@
   win card's counts).
 - December 12, 2026: "where is the button that specifies what the q does?" The strip is Q left, E right,
   Space lock, N new.
+- December 12, 2026: "add this to the ship schedule. no music." Effect sounds only; the original's Komiku
+  soundtrack is not carried over. The itch.io ship is booked for January 2, 2027 (Coxswain #70).
 
 ## From the original (2020, Defold)
 
@@ -34,5 +36,4 @@
 - Controls: arrows or WASD move; keys and mouse as the user's decisions above. A tap turns left; the
   strip's buttons act on the cursor. Gamepad: A turn right, B turn left, X lock, Back or Start new.
 - Boards cleared and the best time per size, and the last size, are kept in `localStorage`.
-- Effect sounds only. The original's Komiku soundtrack and Karmatic Arcade font are not used (licences
-  unchecked, see the vault's Backports note).
+- The original's Karmatic Arcade font is not used (licence unchecked, see the vault's Backports note).
