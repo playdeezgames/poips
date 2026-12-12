@@ -345,15 +345,10 @@ draw_cell :: proc(i: int) {
 	c := cell_centre(i)
 	top := tile_top(i)
 	cursor := g.cursor == i && g.phase == .Play
-	hinted := g.hint_t > 0 && g.hint_cell == i && int(anim * 6) % 2 == 0
 	edge: u32 = LOCK_LINE if cell.locked else TILE_LINE
 	if cursor {edge = HILITE}
 	fill: u32 = LOCK_FILL if cell.locked else TILE_FILL
 	draw_world_box({c.x - TILE_W / 2, 0, c.z - TILE_W / 2}, {c.x + TILE_W / 2, top, c.z + TILE_W / 2}, fill, 1, edge)
-	if hinted {
-		q := top_quad(i)
-		fill_world_poly(q[:], HILITE, 0.3, HILITE)
-	}
 	if cursor {
 		q := top_quad(i, 0.06)
 		fill_world_poly(q[:], HILITE, 0, HILITE, true)
@@ -432,7 +427,7 @@ Button :: struct {
 	label: string,
 	cmd:   game.Command,
 }
-BUTTONS := [5]Button{{"E right", .Turn}, {"Spc lock", .Lock}, {"H hint", .Hint}, {"U undo", .Undo}, {"N new", .New}}
+BUTTONS := [4]Button{{"Q left", .Back}, {"E right", .Turn}, {"Space lock", .Lock}, {"N new", .New}}
 
 clock :: proc(secs: f32) -> string {
 	s := int(secs)
@@ -494,7 +489,7 @@ draw_title :: proc() {
 	draw_text(W / 2, 74, "Turn the pipes until every tile", TEXT, 1, true)
 	draw_text(W / 2, 84, "lights up from the source.", TEXT, 1, true)
 	draw_text(W / 2, 98, "Left click or Q turns left  right click or E right", DIM, 1, true)
-	draw_text(W / 2, 108, "Space locks a tile  H hint  U undo  N new board", DIM, 1, true)
+	draw_text(W / 2, 108, "Space locks a tile  N new board", DIM, 1, true)
 	for s in 0 ..< len(game.SIZES) {
 		sel := s == g.size
 		x := size_x(s)
@@ -511,11 +506,10 @@ draw_title :: proc() {
 
 draw_won :: proc() {
 	g := &state
-	panel(56, 52, W - 56, 152)
+	panel(56, 52, W - 56, 140)
 	draw_text(W / 2, 74, "ALL LIT!", AMBER, 2, true)
 	draw_text(W / 2, 92, fmt.tprintf("Time %s%s   Moves %d", clock(g.time), "  (best!)" if g.new_best else "", g.moves), TEXT, 1, true)
-	draw_text(W / 2, 104, fmt.tprintf("Hints %d   Undos %d", g.hints, g.undos), DIM, 1, true)
-	draw_text(W / 2, 116, fmt.tprintf("%dx%d cleared %d   Best %s", g.w, g.h, g.cleared[g.size], clock(g.best[g.size])), DIM, 1, true)
-	draw_text(W / 2, 132, "Space or click: another board", HILITE if int(anim * 2) % 2 == 0 else TEXT, 1, true)
-	draw_text(W / 2, 144, "N: pick a size", DIM, 1, true)
+	draw_text(W / 2, 104, fmt.tprintf("%dx%d cleared %d   Best %s", g.w, g.h, g.cleared[g.size], clock(g.best[g.size])), DIM, 1, true)
+	draw_text(W / 2, 120, "Space or click: another board", HILITE if int(anim * 2) % 2 == 0 else TEXT, 1, true)
+	draw_text(W / 2, 132, "N: pick a size", DIM, 1, true)
 }

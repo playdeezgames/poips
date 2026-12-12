@@ -9,7 +9,7 @@ provisional choices; record any new rule there with the date.
 
 ## Layout
 
-- `game/`: rules and state (maze, turning, locks, lighting, hint, undo, cursor, sounds). No JS.
+- `game/`: rules and state (maze, turning, locks, lighting, cursor, sounds). No JS.
   `game_test.odin` is `#+build !js`.
 - `src/web/main.odin` (`#+build js`): the renderer (camera, near-plane clipping, back-face culling,
   painter's order far to near), picking tiles under the pointer, HUD and saving; imports `poips:game`
@@ -26,7 +26,7 @@ python3 -m http.server -d build/web 8071
 ```
 
 The browser pane throttles frames: `memory.exports.qa_advance(secs)` steps and draws, `press(cmd)` sends a
-command, `qa_nearly_solve()` sets every tile right but one (cursor on it; Space then wins).
+command, `qa_nearly_solve()` sets every tile right but one (cursor on it; E then wins).
 
 ## Rules (from the vault's `Home.md`, `/home/yermom/git/bok-of-splorr/splorr`)
 

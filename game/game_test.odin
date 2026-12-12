@@ -75,7 +75,7 @@ turnable :: proc(g: ^Game) -> int {
 }
 
 @(test)
-turn_lock_and_undo :: proc(t: ^testing.T) {
+turn_and_lock :: proc(t: ^testing.T) {
 	g := started(5)
 	i := turnable(&g)
 	testing.expect(t, i >= 0)
@@ -92,14 +92,10 @@ turn_lock_and_undo :: proc(t: ^testing.T) {
 	press(&g, .Turn)
 	testing.expect_value(t, g.cells[i].mask, rotate_ccw(m))
 	testing.expect_value(t, g.moves, 3)
-	press(&g, .Undo) // the lock
+	press(&g, .Lock)
 	testing.expect(t, !g.cells[i].locked)
-	press(&g, .Undo)
-	press(&g, .Undo)
-	press(&g, .Undo)
+	press(&g, .Turn)
 	testing.expect_value(t, g.cells[i].mask, m)
-	press(&g, .Undo)
-	testing.expect_value(t, g.undo_n, 0)
 }
 
 @(test)
@@ -114,15 +110,17 @@ rotation :: proc(t: ^testing.T) {
 	}
 }
 
-// Hints alone clear any board, and a clear is counted with its time.
+// Turning every tile to the maze's way clears any board, and a clear is counted with its time.
 @(test)
-hints_clear_the_board :: proc(t: ^testing.T) {
+turning_clears_the_board :: proc(t: ^testing.T) {
 	for size in 0 ..< len(SIZES) {
 		g := started(u64(40 + size), size)
-		for _ in 0 ..< MAX_CELLS + 1 {
-			if g.phase == .Won {break}
-			press(&g, .Hint)
-			update(&g, 0.5)
+		update(&g, 0.5)
+		for i in 0 ..< cell_count(&g) {
+			for k := 0; k < 4 && g.phase == .Play && g.cells[i].mask != g.cells[i].sol; k += 1 {
+				g.cursor = i
+				press(&g, .Turn)
+			}
 		}
 		testing.expect(t, g.phase == .Won)
 		testing.expect_value(t, g.cleared[size], 1)

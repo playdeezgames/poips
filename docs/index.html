@@ -19,7 +19,7 @@
   Made in Odin by an AI agent (Claude Code) at the author's direction.<br>
   <a href="https://thegrumpygamedev.itch.io/">itch.io</a> · <a href="https://opengame.io/@thegrumpygamedev">opengame.io</a> · <a href="https://playdeezgames.github.io/oeuvre-of-splorr/">more games</a>
 </footer>
-<script type="text/javascript" src="odin.js?v=cfaf9f3278"></script>
+<script type="text/javascript" src="odin.js?v=a886b11c2d"></script>
 <script>
   // Logical size matches W / H in src/web/main.odin. The backing store is drawn at the zoom, so lines are
   // smooth while the bitmap text stays crisp at a whole-number scale.
@@ -47,7 +47,7 @@
   // Bitmap font: m5x7, ASCII 32..126 in a 16x6 grid of 8x9 cells, 7 rows above the baseline.
   const FONT_W = 8, FONT_H = 9, FONT_BASE = 7;
   const font = new Image();
-  font.src = "font.png?v=cfaf9f3278";
+  font.src = "font.png?v=a886b11c2d";
   const fontAdvance = [];
   const fontTinted = new Map();
   font.onload = () => {
@@ -131,9 +131,7 @@
     { noise: 0.05, filter: 2400, gain: 0.30 },                                       // Turn (a pipe clunks round)
     { wave: "square", notes: [[196, 0.04], [147, 0.06]], gain: 0.05 },               // Lock
     { wave: "square", notes: [[147, 0.04], [196, 0.06]], gain: 0.05 },               // Unlock
-    { wave: "triangle", notes: [[392, 0.05], [262, 0.08]], gain: 0.10 },             // Undo
     { wave: "square", notes: [[523, 0.08], [659, 0.08], [784, 0.08], [1047, 0.2]], gain: 0.05 }, // Won
-    { wave: "sine", notes: [[880, 0.06], [1175, 0.1]], gain: 0.08 },                 // Hint
     { noise: 0.25, filter: 1800, gain: 0.25 },                                       // Deal
     { wave: "triangle", notes: [[523, 0.04], [784, 0.07]], gain: 0.10 },             // Connect (more tiles lit)
   ];
@@ -174,11 +172,11 @@
 
   // --- Input ----------------------------------------------------------------------------------
   // Commands match `Command` in game/game.odin.
-  const UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3, TURN = 4, BACK = 5, LOCK = 6, HINT = 7, UNDO = 8, NEW = 9;
+  const UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3, TURN = 4, BACK = 5, LOCK = 6, NEW = 7;
   const KEYS = {
     ArrowUp: UP, KeyW: UP, ArrowDown: DOWN, KeyS: DOWN, ArrowLeft: LEFT, KeyA: LEFT, ArrowRight: RIGHT, KeyD: RIGHT,
     KeyQ: BACK, KeyE: TURN, Space: LOCK, Enter: LOCK, NumpadEnter: LOCK, KeyL: LOCK, KeyX: LOCK,
-    KeyH: HINT, KeyU: UNDO, KeyZ: UNDO, Backspace: UNDO, KeyN: NEW,
+    KeyN: NEW,
   };
   const send = (cmd) => { if (ex().press) ex().press(cmd); };
   addEventListener("keydown", (e) => {
@@ -206,7 +204,7 @@
     if (ex().hover) ex().hover(x, y);
   });
   cv.addEventListener("contextmenu", (e) => e.preventDefault());
-  // Gamepad: d-pad or left stick move, A turns right, B turns left, X locks, Y hints, LB undoes, Back or Start new.
+  // Gamepad: d-pad or left stick move, A turns right, B turns left, X locks, Back or Start new.
   const padWas = {};
   const pollPad = () => {
     const now = {};
@@ -217,8 +215,6 @@
       if (b(0)) now[TURN] = true;
       if (b(1)) now[BACK] = true;
       if (b(2)) now[LOCK] = true;
-      if (b(3)) now[HINT] = true;
-      if (b(4)) now[UNDO] = true;
       if (b(8) || b(9)) now[NEW] = true;
       if (b(12) || ay < -0.6) now[UP] = true;
       if (b(13) || ay > 0.6) now[DOWN] = true;
@@ -234,7 +230,7 @@
 
   // Boards cleared and the best time (tenths of a second) at each size, and the last size, kept between visits.
   const SAVE = ["poips-cleared-0", "poips-cleared-1", "poips-cleared-2", "poips-best-0", "poips-best-1", "poips-best-2", "poips-size"];
-  odin.runWasm("game.wasm?v=cfaf9f3278", null, {
+  odin.runWasm("game.wasm?v=a886b11c2d", null, {
     canvas: {
       clear_screen: (rgb) => { ctx.fillStyle = css(rgb); ctx.fillRect(0, 0, W, H); },
       poly,

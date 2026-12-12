@@ -39,8 +39,6 @@ Command :: enum u8 {
 	Turn, // clockwise
 	Back, // anticlockwise
 	Lock,
-	Hint,
-	Undo,
 	New,
 }
 
@@ -51,23 +49,13 @@ Sound :: enum u8 {
 	Turn,
 	Lock,
 	Unlock,
-	Undo,
 	Won,
-	Hint,
 	Deal,
 	Connect,
 }
 
 NOTE_SECS :: 3.0
-HINT_SECS :: 1.5
 SPIN_SPEED :: 900 // degrees a second
-MAX_HISTORY :: 2048
-
-Move :: struct {
-	cell:   int,
-	mask:   u8, // before the move
-	locked: bool,
-}
 
 Game :: struct {
 	phase:     Phase,
@@ -78,12 +66,6 @@ Game :: struct {
 	cursor:    int,
 	moves:     int,
 	time:      f32,
-	hints:     int,
-	undos:     int,
-	history:   [MAX_HISTORY]Move,
-	undo_n:    int,
-	hint_cell: int,
-	hint_t:    f32,
 	new_armed: bool,
 	cleared:   [len(SIZES)]int, // boards cleared at each size, ever (kept by the page)
 	best:      [len(SIZES)]f32, // fastest clear in seconds at each size, 0 none (kept by the page)
@@ -231,8 +213,7 @@ new_deal :: proc(g: ^Game) {
 	}
 	g.phase = .Play
 	g.cursor = g.source
-	g.moves, g.time, g.hints, g.undos, g.undo_n = 0, 0, 0, 0, 0
-	g.hint_t = 0
+	g.moves, g.time = 0, 0
 	g.new_armed = false
 	g.new_best = false
 	g.note, g.note_t = "", 0
@@ -309,10 +290,6 @@ press :: proc(g: ^Game, cmd: Command) {
 		turn(g, g.cursor, false)
 	case .Lock:
 		toggle_lock(g, g.cursor)
-	case .Hint:
-		hint(g)
-	case .Undo:
-		undo(g)
 	case .New:
 		if g.new_armed || g.moves == 0 {
 			new_deal(g)
@@ -336,15 +313,6 @@ move_cursor :: proc(g: ^Game, d: int) {
 	sound(g, .Step)
 }
 
-record :: proc(g: ^Game, i: int) {
-	if g.undo_n == MAX_HISTORY {
-		copy(g.history[:], g.history[1:])
-		g.undo_n -= 1
-	}
-	g.history[g.undo_n] = {i, g.cells[i].mask, g.cells[i].locked}
-	g.undo_n += 1
-}
-
 turn :: proc(g: ^Game, i: int, clockwise: bool) {
 	if i < 0 || i >= cell_count(g) {return}
 	c := &g.cells[i]
@@ -353,7 +321,6 @@ turn :: proc(g: ^Game, i: int, clockwise: bool) {
 		say(g, "Locked. Space unlocks it." if arms(c.mask) < 4 else "A cross turns to itself.")
 		return
 	}
-	record(g, i)
 	before := lit_count(g)
 	if clockwise {
 		c.mask = rotate_cw(c.mask)
@@ -363,7 +330,6 @@ turn :: proc(g: ^Game, i: int, clockwise: bool) {
 		c.spin += 90
 	}
 	g.moves += 1
-	g.hint_t = 0
 	after_moved(g, before)
 }
 
@@ -385,7 +351,6 @@ toggle_lock :: proc(g: ^Game, i: int) {
 		say(g, "A cross turns to itself; it stays locked.")
 		return
 	}
-	record(g, i)
 	c.locked = !c.locked
 	sound(g, .Lock if c.locked else .Unlock)
 }
@@ -406,58 +371,6 @@ click :: proc(g: ^Game, i: int, clockwise: bool, lock: bool) {
 	}
 }
 
-// Sets one tile the way the generated maze has it, and locks it. Prefers the tile nearest the cursor;
-// a wrongly locked tile is fixed too.
-hint :: proc(g: ^Game) {
-	cx, cz := g.cursor % g.w, g.cursor / g.w
-	best, best_d := -1, 1 << 30
-	for i in 0 ..< cell_count(g) {
-		c := g.cells[i]
-		if c.mask == c.sol && c.locked {continue}
-		if c.mask == c.sol && arms(c.mask) == 4 {continue}
-		dx, dz := i % g.w - cx, i / g.w - cz
-		d := dx * dx + dz * dz
-		if c.mask == c.sol {d += 10000} // already right: only lock it once nothing is wrong
-		if d < best_d {best, best_d = i, d}
-	}
-	if best < 0 {
-		sound(g, .Bump)
-		say(g, "Every tile is set and locked.")
-		return
-	}
-	record(g, best)
-	g.cells[best].mask = g.cells[best].sol
-	g.cells[best].locked = true
-	g.cursor = best
-	g.hints += 1
-	g.hint_cell, g.hint_t = best, HINT_SECS
-	lit := relight(g)
-	if lit == cell_count(g) {
-		win(g)
-		return
-	}
-	sound(g, .Hint)
-}
-
-undo :: proc(g: ^Game) {
-	if g.undo_n == 0 {
-		sound(g, .Bump)
-		say(g, "Nothing to undo.")
-		return
-	}
-	g.undo_n -= 1
-	m := g.history[g.undo_n]
-	c := &g.cells[m.cell]
-	if c.mask == rotate_cw(m.mask) {c.spin += 90}
-	if c.mask == rotate_ccw(m.mask) && c.mask != rotate_cw(m.mask) {c.spin -= 90}
-	c.mask, c.locked = m.mask, m.locked
-	g.cursor = m.cell
-	g.undos += 1
-	g.hint_t = 0
-	relight(g)
-	sound(g, .Undo)
-}
-
 win :: proc(g: ^Game) {
 	g.phase = .Won
 	g.cleared[g.size] += 1
@@ -468,7 +381,6 @@ win :: proc(g: ^Game) {
 
 update :: proc(g: ^Game, dt: f32) {
 	if g.phase == .Play {g.time += dt}
-	g.hint_t = max(0, g.hint_t - dt)
 	g.note_t = max(0, g.note_t - dt)
 	step := SPIN_SPEED * dt
 	for i in 0 ..< cell_count(g) {

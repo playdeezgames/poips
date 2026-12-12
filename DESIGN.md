@@ -13,6 +13,10 @@
   the wrong way." Every tile but a cross starts turned away from the maze's way.
 - December 12, 2026: "for keyboard, q and e should be the rotators, space the lock". Q turns left, E turns
   right, Space (also Enter, L, X) locks.
+- December 12, 2026: "i dont think an undo or hint really helps here." Both are gone (keys, buttons, the
+  win card's counts).
+- December 12, 2026: "where is the button that specifies what the q does?" The strip is Q left, E right,
+  Space lock, N new.
 
 ## From the original (2020, Defold)
 
@@ -26,10 +30,9 @@
   floor grid, dark green palette, m5x7 text, 320 by 200. Unlit pipes magenta, lit pipes cyan, the source
   an amber block. Locked tiles sit lower with an amber outline. Turns animate (a tenth of a second).
 - The camera stands back per board size so the whole board fits between the HUD bands.
-- H hint sets the wrong tile nearest the cursor the way the generated maze has it, and locks it (counted).
-- U undoes turns, locks and hints. N on the title picks a size; mid-board N needs a second press.
-- Controls: arrows or WASD move; keys and mouse as the user's decisions above. A button strip (turn right,
-  lock, hint, undo, new) for touch, where a tap turns left. Gamepad: A turn right, B turn left, X lock, Y hint, LB undo, Back or Start new.
+- N goes to the title to pick a size; mid-board N needs a second press.
+- Controls: arrows or WASD move; keys and mouse as the user's decisions above. A tap turns left; the
+  strip's buttons act on the cursor. Gamepad: A turn right, B turn left, X lock, Back or Start new.
 - Boards cleared and the best time per size, and the last size, are kept in `localStorage`.
 - Effect sounds only. The original's Komiku soundtrack and Karmatic Arcade font are not used (licences
   unchecked, see the vault's Backports note).
