@@ -1,0 +1,39 @@
+# CLAUDE.md
+
+## Project
+
+**Poips!** is a pipe-turning puzzle: turn the tiles until every one lights up from the source. The
+December 2026 Odin remake of the 2020 Defold game (still in `Poips/` until ship-day cleanup), in Pair the
+Tiles' wireframe 3D look. Odin compiled to `js_wasm32`. `DESIGN.md` separates the user's decisions from
+provisional choices; record any new rule there with the date.
+
+## Layout
+
+- `game/`: rules and state (maze, turning, locks, lighting, hint, undo, cursor, sounds). No JS.
+  `game_test.odin` is `#+build !js`.
+- `src/web/main.odin` (`#+build js`): the renderer (camera, near-plane clipping, back-face culling,
+  painter's order far to near), picking tiles under the pointer, HUD and saving; imports `poips:game`
+  through `-collection:poips=.`.
+- `web/index.html`: the canvas shim (`poly`, `line`, m5x7 text, Web Audio `SOUNDS` ordered like
+  `game.Sound`), input mapped to `game.Command`, footer back links. `__BUILD__` is stamped by `tools/build.sh`.
+
+## Build and run
+
+```bash
+tools/test.sh
+tools/build.sh      # --size for shipping
+python3 -m http.server -d build/web 8071
+```
+
+The browser pane throttles frames: `memory.exports.qa_advance(secs)` steps and draws, `press(cmd)` sends a
+command, `qa_nearly_solve()` sets every tile right but one (cursor on it; Space then wins).
+
+## Rules (from the vault's `Home.md`, `/home/yermom/git/bok-of-splorr/splorr`)
+
+- Never `git push` or ship unless the user says so ("push" is `git push`; "ship" is itch.io).
+- GitHub Pages is required (no opt-out on record); enabling it is the user's call. `tools/pages.sh` builds
+  `docs/`.
+- itch.io: the 2020 page "Poips!" is live; confirm its channel (`butler status`) before the first ship and do
+  not rename it. Ports drop the old downloads on ship day. One ship a day through Coxswain.
+- Before any ship, remove the Defold source (`Poips/`, `pipes.piskel`, old `screenshots/`).
+- Vault note: `Games/Poips.md`.

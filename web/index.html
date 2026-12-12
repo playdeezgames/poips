@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poips!</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #050a07; color: #6f9a7a; font: 12px/1.4 monospace; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  canvas { touch-action: none; display: block; }
+  footer { margin-top: 8px; text-align: center; max-width: 90vw; }
+  footer a { color: #d8f5dc; }
+</style>
+</head>
+<body>
+<canvas id="screen"></canvas>
+<footer>
+  Poips!, a SPLORR!! game by TheGrumpyGameDev: a remake of the 2020 pipe puzzle. Font m5x7 by Daniel Linssen (CC0).
+  Made in Odin by an AI agent (Claude Code) at the author's direction.<br>
+  <a href="https://thegrumpygamedev.itch.io/">itch.io</a> · <a href="https://opengame.io/@thegrumpygamedev">opengame.io</a> · <a href="https://playdeezgames.github.io/oeuvre-of-splorr/">more games</a>
+</footer>
+<script type="text/javascript" src="odin.js?v=__BUILD__"></script>
+<script>
+  // Logical size matches W / H in src/web/main.odin. The backing store is drawn at the zoom, so lines are
+  // smooth while the bitmap text stays crisp at a whole-number scale.
+  const W = 320, H = 200;
+  const cv = document.getElementById("screen");
+  const ctx = cv.getContext("2d");
+  let zoom = 1;
+  const css = (rgb) => "#" + (rgb >>> 0).toString(16).padStart(6, "0");
+
+  // The zoom counts device pixels, so high-density screens (a TV's web view is 960x540 at 2x) get a
+  // larger whole-number scale. Room is left for the footer only while it shows.
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1;
+    const foot = document.querySelector("footer");
+    const room = foot && foot.offsetHeight ? foot.offsetHeight + 16 : 0;
+    zoom = Math.max(1, Math.floor(Math.min(innerWidth * dpr / W, (innerHeight - room) * dpr / H)));
+    cv.width = W * zoom; cv.height = H * zoom;
+    cv.style.width = W * zoom / dpr + "px"; cv.style.height = H * zoom / dpr + "px";
+    ctx.setTransform(zoom, 0, 0, zoom, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+  };
+  addEventListener("resize", fit);
+  fit();
+
+  // Bitmap font: m5x7, ASCII 32..126 in a 16x6 grid of 8x9 cells, 7 rows above the baseline.
+  const FONT_W = 8, FONT_H = 9, FONT_BASE = 7;
+  const font = new Image();
+  font.src = "font.png?v=__BUILD__";
+  const fontAdvance = [];
+  const fontTinted = new Map();
+  font.onload = () => {
+    const probe = document.createElement("canvas");
+    probe.width = font.width; probe.height = font.height;
+    const pc = probe.getContext("2d");
+    pc.drawImage(font, 0, 0);
+    const px = pc.getImageData(0, 0, font.width, font.height).data;
+    for (let i = 0; i < 95; i++) {
+      const cx = (i % 16) * FONT_W, cy = Math.floor(i / 16) * FONT_H;
+      let right = -1;
+      for (let x = 0; x < FONT_W; x++)
+        for (let y = 0; y < FONT_H; y++)
+          if (px[((cy + y) * font.width + cx + x) * 4 + 3] > 0) right = Math.max(right, x);
+      fontAdvance[i] = right < 0 ? 3 : right + 2; // ink plus one pixel of spacing
+    }
+  };
+  const glyph = (ch) => { const i = ch.charCodeAt(0) - 32; return i >= 0 && i < 95 ? i : 0; };
+  const measure = (str, scale) => {
+    if (!fontAdvance.length) return str.length * 5 * scale; // before the font decodes: a fair guess
+    let w = 0;
+    for (const ch of str) w += fontAdvance[glyph(ch)] * scale;
+    return w;
+  };
+  const tintedFont = (rgb) => {
+    let c = fontTinted.get(rgb);
+    if (!c) {
+      c = document.createElement("canvas");
+      c.width = font.width; c.height = font.height;
+      const g = c.getContext("2d");
+      g.drawImage(font, 0, 0);
+      g.globalCompositeOperation = "source-in";
+      g.fillStyle = css(rgb);
+      g.fillRect(0, 0, c.width, c.height);
+      fontTinted.set(rgb, c);
+    }
+    return c;
+  };
+  const drawBitmapText = (x, y, str, rgb, scale, centered) => {
+    if (!fontAdvance.length) return; // font not decoded yet
+    const width = measure(str, scale);
+    let px = Math.round(centered ? x - width / 2 : x);
+    px = Math.max(1, Math.min(px, W - 1 - width)); // keep the text on screen
+    const top = Math.round(y) - FONT_BASE * scale;
+    const sheet = tintedFont(rgb);
+    for (const ch of str) {
+      const i = glyph(ch);
+      ctx.drawImage(sheet, (i % 16) * FONT_W, Math.floor(i / 16) * FONT_H, FONT_W, FONT_H,
+                    px, top, FONT_W * scale, FONT_H * scale);
+      px += fontAdvance[i] * scale;
+    }
+  };
+
+  // --- Shapes ---------------------------------------------------------------------------------
+  const memory = new odin.WasmMemoryInterface();
+  const ex = () => memory.exports || {};
+  const poly = (ptr, n, fill, fillAlpha, line, dashed) => {
+    const p = new Float32Array(memory.memory.buffer, ptr, n * 2);
+    ctx.beginPath();
+    ctx.moveTo(p[0], p[1]);
+    for (let i = 1; i < n; i++) ctx.lineTo(p[i * 2], p[i * 2 + 1]);
+    ctx.closePath();
+    if (fillAlpha > 0) { ctx.globalAlpha = fillAlpha; ctx.fillStyle = css(fill); ctx.fill(); ctx.globalAlpha = 1; }
+    ctx.strokeStyle = css(line);
+    ctx.lineWidth = 0.8;
+    ctx.lineJoin = "round";
+    if (dashed) ctx.setLineDash([2, 2]);
+    ctx.stroke();
+    if (dashed) ctx.setLineDash([]);
+  };
+  const line = (x1, y1, x2, y2, rgb) => {
+    ctx.strokeStyle = css(rgb); ctx.lineWidth = 0.6;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  };
+
+  // --- Sound ----------------------------------------------------------------------------------
+  // Order matches `Sound` in game/game.odin. Each is a wave and a list of [Hz, seconds]; noise is a burst.
+  const SOUNDS = [
+    { wave: "triangle", notes: [[330, 0.03]], gain: 0.05 },                          // Step (cursor)
+    { wave: "square", notes: [[70, 0.06]], gain: 0.05 },                             // Bump
+    { noise: 0.05, filter: 2400, gain: 0.30 },                                       // Turn (a pipe clunks round)
+    { wave: "square", notes: [[196, 0.04], [147, 0.06]], gain: 0.05 },               // Lock
+    { wave: "square", notes: [[147, 0.04], [196, 0.06]], gain: 0.05 },               // Unlock
+    { wave: "triangle", notes: [[392, 0.05], [262, 0.08]], gain: 0.10 },             // Undo
+    { wave: "square", notes: [[523, 0.08], [659, 0.08], [784, 0.08], [1047, 0.2]], gain: 0.05 }, // Won
+    { wave: "sine", notes: [[880, 0.06], [1175, 0.1]], gain: 0.08 },                 // Hint
+    { noise: 0.25, filter: 1800, gain: 0.25 },                                       // Deal
+    { wave: "triangle", notes: [[523, 0.04], [784, 0.07]], gain: 0.10 },             // Connect (more tiles lit)
+  ];
+  let audio = null;
+  const unlock = () => {
+    if (audio) return;
+    try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; }
+  };
+  addEventListener("pointerdown", unlock);
+  addEventListener("keydown", unlock);
+  const playSound = (id) => {
+    const s = SOUNDS[id];
+    if (!audio || !s) return;
+    let t = audio.currentTime;
+    if (s.noise) {
+      const n = Math.floor(audio.sampleRate * s.noise);
+      const buf = audio.createBuffer(1, n, audio.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+      const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+      src.buffer = buf; f.type = "lowpass"; f.frequency.value = s.filter; g.gain.value = s.gain;
+      src.connect(f).connect(g).connect(audio.destination);
+      src.start(t);
+      return;
+    }
+    for (const [f, d] of s.notes) {
+      if (f > 0) {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = s.wave; o.frequency.value = f;
+        g.gain.setValueAtTime(s.gain || 0.08, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + d);
+        o.connect(g).connect(audio.destination);
+        o.start(t); o.stop(t + d);
+      }
+      t += d;
+    }
+  };
+
+  // --- Input ----------------------------------------------------------------------------------
+  // Commands match `Command` in game/game.odin.
+  const UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3, TURN = 4, BACK = 5, LOCK = 6, HINT = 7, UNDO = 8, NEW = 9;
+  const KEYS = {
+    ArrowUp: UP, KeyW: UP, ArrowDown: DOWN, KeyS: DOWN, ArrowLeft: LEFT, KeyA: LEFT, ArrowRight: RIGHT, KeyD: RIGHT,
+    Space: TURN, Enter: TURN, NumpadEnter: TURN, KeyE: TURN, KeyQ: BACK, KeyL: LOCK, KeyX: LOCK,
+    KeyH: HINT, KeyU: UNDO, KeyZ: UNDO, Backspace: UNDO, KeyN: NEW,
+  };
+  const send = (cmd) => { if (ex().press) ex().press(cmd); };
+  addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const cmd = KEYS[e.code];
+    if (cmd === undefined) return;
+    e.preventDefault();
+    if (!e.repeat || cmd <= RIGHT) send(cmd); // held arrows keep moving
+  });
+  // Mouse or touch: a click turns the tile under it (right click turns it back; middle click or shift
+  // locks), or presses a button in the bottom strip; hovering points.
+  const logical = (e) => {
+    const r = cv.getBoundingClientRect();
+    return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H];
+  };
+  cv.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    const [x, y] = logical(e);
+    const button = e.button === 1 || (e.button === 0 && e.shiftKey) ? 1 : e.button === 2 ? 2 : 0;
+    if (ex().click) ex().click(x, y, button);
+  });
+  cv.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const [x, y] = logical(e);
+    if (ex().hover) ex().hover(x, y);
+  });
+  cv.addEventListener("contextmenu", (e) => e.preventDefault());
+  // Gamepad: d-pad or left stick move, A turns, B turns back, X locks, Y hints, LB undoes, Back or Start new.
+  const padWas = {};
+  const pollPad = () => {
+    const now = {};
+    for (const p of (navigator.getGamepads ? navigator.getGamepads() : [])) {
+      if (!p) continue;
+      const b = (i) => p.buttons[i] && p.buttons[i].pressed;
+      const ax = p.axes[0] || 0, ay = p.axes[1] || 0;
+      if (b(0)) now[TURN] = true;
+      if (b(1)) now[BACK] = true;
+      if (b(2)) now[LOCK] = true;
+      if (b(3)) now[HINT] = true;
+      if (b(4)) now[UNDO] = true;
+      if (b(8) || b(9)) now[NEW] = true;
+      if (b(12) || ay < -0.6) now[UP] = true;
+      if (b(13) || ay > 0.6) now[DOWN] = true;
+      if (b(14) || ax < -0.6) now[LEFT] = true;
+      if (b(15) || ax > 0.6) now[RIGHT] = true;
+    }
+    for (const k in now) if (!padWas[k]) send(+k);
+    for (const k in padWas) delete padWas[k];
+    Object.assign(padWas, now);
+    requestAnimationFrame(pollPad);
+  };
+  requestAnimationFrame(pollPad);
+
+  // Boards cleared and the best time (tenths of a second) at each size, and the last size, kept between visits.
+  const SAVE = ["poips-cleared-0", "poips-cleared-1", "poips-cleared-2", "poips-best-0", "poips-best-1", "poips-best-2", "poips-size"];
+  odin.runWasm("game.wasm?v=__BUILD__", null, {
+    canvas: {
+      clear_screen: (rgb) => { ctx.fillStyle = css(rgb); ctx.fillRect(0, 0, W, H); },
+      poly,
+      line,
+      play_sound: (id) => playSound(id),
+      random_seed: () => Math.floor(Math.random() * 2 ** 31) * 4096 + (Date.now() % 4096),
+      load_count: (which) => { try { return +(localStorage.getItem(SAVE[which]) || 0) | 0; } catch (e) { return 0; } },
+      save_count: (which, value) => { try { localStorage.setItem(SAVE[which], value); } catch (e) {} },
+      draw_text: (x, y, ptr, len, rgb, scale, centered) => {
+        drawBitmapText(x, y, memory.loadString(ptr, len), rgb, scale, centered);
+      },
+    },
+  }, memory);
+</script>
+</body>
+</html>

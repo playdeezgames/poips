@@ -1,0 +1,4 @@
+/build/
+/odin
+*.bin
+.opengame/
