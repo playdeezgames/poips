@@ -48,6 +48,7 @@ deal_starts_unsolved_and_turned :: proc(t: ^testing.T) {
 			c := g.cells[i]
 			testing.expect_value(t, arms(c.mask), arms(c.sol))
 			testing.expect_value(t, c.locked, arms(c.sol) == 4)
+			if arms(c.sol) < 4 {testing.expect(t, c.mask != c.sol, "every tile but a cross starts wrong")}
 		}
 	}
 }

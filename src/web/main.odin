@@ -93,8 +93,8 @@ press :: proc "c" (cmd: i32) {
 	game.press(&state, game.Command(cmd))
 }
 
-// A click or tap at logical pixel (x, y). button 0 turns clockwise, 2 (right) turns back, 1 (middle,
-// or shift with the left) locks.
+// A click or tap at logical pixel (x, y). As the original: the left button (or a tap) turns the tile
+// left (anticlockwise), the right button turns it right, the middle (or shift with the left) locks.
 @(export)
 click :: proc "c" (x, y: f32, button: i32) {
 	context = ctx
@@ -120,7 +120,7 @@ click :: proc "c" (x, y: f32, button: i32) {
 		if b >= 0 && b < len(BUTTONS) {game.press(&state, BUTTONS[b].cmd)}
 		return
 	}
-	if i := cell_at(x, y); i >= 0 {game.click(&state, i, button != 2, button == 1)}
+	if i := cell_at(x, y); i >= 0 {game.click(&state, i, button == 2, button == 1)}
 }
 
 // The pointer moving over a tile puts the cursor on it.
@@ -432,7 +432,7 @@ Button :: struct {
 	label: string,
 	cmd:   game.Command,
 }
-BUTTONS := [5]Button{{"Q back", .Back}, {"L lock", .Lock}, {"H hint", .Hint}, {"U undo", .Undo}, {"N new", .New}}
+BUTTONS := [5]Button{{"E right", .Turn}, {"Spc lock", .Lock}, {"H hint", .Hint}, {"U undo", .Undo}, {"N new", .New}}
 
 clock :: proc(secs: f32) -> string {
 	s := int(secs)
@@ -493,8 +493,8 @@ draw_title :: proc() {
 	draw_text(W / 2, 56, "POIPS!", AMBER, 2, true)
 	draw_text(W / 2, 74, "Turn the pipes until every tile", TEXT, 1, true)
 	draw_text(W / 2, 84, "lights up from the source.", TEXT, 1, true)
-	draw_text(W / 2, 98, "Space or click turns  Q or right click turns back", DIM, 1, true)
-	draw_text(W / 2, 108, "L locks a tile  H hint  U undo  N new board", DIM, 1, true)
+	draw_text(W / 2, 98, "Left click or Q turns left  right click or E right", DIM, 1, true)
+	draw_text(W / 2, 108, "Space locks a tile  H hint  U undo  N new board", DIM, 1, true)
 	for s in 0 ..< len(game.SIZES) {
 		sel := s == g.size
 		x := size_x(s)

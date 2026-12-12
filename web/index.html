@@ -177,7 +177,7 @@
   const UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3, TURN = 4, BACK = 5, LOCK = 6, HINT = 7, UNDO = 8, NEW = 9;
   const KEYS = {
     ArrowUp: UP, KeyW: UP, ArrowDown: DOWN, KeyS: DOWN, ArrowLeft: LEFT, KeyA: LEFT, ArrowRight: RIGHT, KeyD: RIGHT,
-    Space: TURN, Enter: TURN, NumpadEnter: TURN, KeyE: TURN, KeyQ: BACK, KeyL: LOCK, KeyX: LOCK,
+    KeyQ: BACK, KeyE: TURN, Space: LOCK, Enter: LOCK, NumpadEnter: LOCK, KeyL: LOCK, KeyX: LOCK,
     KeyH: HINT, KeyU: UNDO, KeyZ: UNDO, Backspace: UNDO, KeyN: NEW,
   };
   const send = (cmd) => { if (ex().press) ex().press(cmd); };
@@ -188,8 +188,8 @@
     e.preventDefault();
     if (!e.repeat || cmd <= RIGHT) send(cmd); // held arrows keep moving
   });
-  // Mouse or touch: a click turns the tile under it (right click turns it back; middle click or shift
-  // locks), or presses a button in the bottom strip; hovering points.
+  // Mouse or touch: as the original, a left click (or a tap) turns the tile under it left, a right click
+  // turns it right, a middle click or shift-click locks; or a button in the bottom strip; hovering points.
   const logical = (e) => {
     const r = cv.getBoundingClientRect();
     return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H];
@@ -206,7 +206,7 @@
     if (ex().hover) ex().hover(x, y);
   });
   cv.addEventListener("contextmenu", (e) => e.preventDefault());
-  // Gamepad: d-pad or left stick move, A turns, B turns back, X locks, Y hints, LB undoes, Back or Start new.
+  // Gamepad: d-pad or left stick move, A turns right, B turns left, X locks, Y hints, LB undoes, Back or Start new.
   const padWas = {};
   const pollPad = () => {
     const now = {};

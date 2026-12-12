@@ -7,11 +7,17 @@
   original's fixed 16 by 16.
 - December 12, 2026: the remake is a port in this repo (`playdeezgames/poips`); the Defold source leaves
   before any ship and stays in git history.
+- December 12, 2026: "left click and right click seem to be reversed." Now as the original's bindings: left
+  click (or a tap) turns a tile left (anticlockwise), right click turns it right, middle click locks.
+- December 12, 2026: "each generated board should have any non-4 way tile scrambled so that it is facing
+  the wrong way." Every tile but a cross starts turned away from the maze's way.
+- December 12, 2026: "for keyboard, q and e should be the rotators, space the lock". Q turns left, E turns
+  right, Space (also Enter, L, X) locks.
 
 ## From the original (2020, Defold)
 
 - A random spanning-tree maze (randomised Prim's) over the grid; a random source tile; every tile turned a
-  random number of quarter turns. Win when every tile is lit (joined to the source by arms that meet).
+  random number of quarter turns (the remake: always the wrong way, see above). Win when every tile is lit (joined to the source by arms that meet).
 - Turn clockwise or back; lock a tile so it can't turn. Crosses start locked. Moves and time are counted.
 
 ## Provisional choices (the agent's, December 12, 2026; confirm with the user)
@@ -22,9 +28,8 @@
 - The camera stands back per board size so the whole board fits between the HUD bands.
 - H hint sets the wrong tile nearest the cursor the way the generated maze has it, and locks it (counted).
 - U undoes turns, locks and hints. N on the title picks a size; mid-board N needs a second press.
-- Controls: arrows or WASD move, Space/Enter/E turn, Q turns back, L or X locks. Mouse: left click turns,
-  right click turns back, middle click or shift-click locks; a button strip (back, lock, hint, undo, new)
-  for touch. Gamepad: A turn, B back, X lock, Y hint, LB undo, Back or Start new.
+- Controls: arrows or WASD move; keys and mouse as the user's decisions above. A button strip (turn right,
+  lock, hint, undo, new) for touch, where a tap turns left. Gamepad: A turn right, B turn left, X lock, Y hint, LB undo, Back or Start new.
 - Boards cleared and the best time per size, and the last size, are kept in `localStorage`.
 - Effect sounds only. The original's Komiku soundtrack and Karmatic Arcade font are not used (licences
   unchecked, see the vault's Backports note).

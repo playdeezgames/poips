@@ -221,7 +221,11 @@ new_deal :: proc(g: ^Game) {
 			c := &g.cells[i]
 			c.mask = c.sol
 			c.locked = arms(c.sol) == 4 // a cross looks the same every way, so it starts locked (as the original)
-			for _ in 0 ..< below(g, 4) {c.mask = rotate_cw(c.mask)}
+			if c.locked {continue}
+			// Every other tile starts facing the wrong way (the user, December 12, 2026): one to three
+			// quarter turns, and a straight turned half way round (which looks right) gets one more.
+			for _ in 0 ..< 1 + below(g, 3) {c.mask = rotate_cw(c.mask)}
+			if c.mask == c.sol {c.mask = rotate_cw(c.mask)}
 		}
 		if relight(g) < n {break}
 	}
@@ -278,7 +282,7 @@ press :: proc(g: ^Game, cmd: Command) {
 		return
 	case .Won:
 		#partial switch cmd {
-		case .Turn:
+		case .Turn, .Lock:
 			new_deal(g)
 			sound(g, .Deal)
 		case .New, .Back:
@@ -346,7 +350,7 @@ turn :: proc(g: ^Game, i: int, clockwise: bool) {
 	c := &g.cells[i]
 	if c.locked {
 		sound(g, .Bump)
-		say(g, "Locked. L unlocks it." if arms(c.mask) < 4 else "A cross turns to itself.")
+		say(g, "Locked. Space unlocks it." if arms(c.mask) < 4 else "A cross turns to itself.")
 		return
 	}
 	record(g, i)
@@ -386,7 +390,7 @@ toggle_lock :: proc(g: ^Game, i: int) {
 	sound(g, .Lock if c.locked else .Unlock)
 }
 
-// Points at a tile and turns it (a click); clockwise false turns it back, lock toggles its lock.
+// Points at a tile and turns it (a click); clockwise false turns it left, lock toggles its lock.
 click :: proc(g: ^Game, i: int, clockwise: bool, lock: bool) {
 	if g.phase != .Play {
 		press(g, .Turn)
@@ -481,7 +485,7 @@ status :: proc(g: ^Game) -> string {
 	if g.cursor < 0 {return ""}
 	c := g.cells[g.cursor]
 	if arms(c.mask) == 4 {return "A cross: it fits every way."}
-	if c.locked {return "Locked. L unlocks it."}
-	if g.cursor == g.source {return "The source. Space turns it, Q back, L locks."}
-	return "Space turns it, Q turns it back, L locks it."
+	if c.locked {return "Locked. Space unlocks it."}
+	if g.cursor == g.source {return "The source. Q turns it left, E right, Space locks."}
+	return "Q turns it left, E turns it right, Space locks it."
 }

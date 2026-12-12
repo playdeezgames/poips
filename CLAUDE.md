@@ -31,8 +31,9 @@ command, `qa_nearly_solve()` sets every tile right but one (cursor on it; Space 
 ## Rules (from the vault's `Home.md`, `/home/yermom/git/bok-of-splorr/splorr`)
 
 - Never `git push` or ship unless the user says so ("push" is `git push`; "ship" is itch.io).
-- GitHub Pages is required (no opt-out on record); enabling it is the user's call. `tools/pages.sh` builds
-  `docs/`.
+- GitHub Pages: live at https://playdeezgames.github.io/poips/, serving `master` `/docs` (since December 12,
+  2026, the user's "Yes, set up Pages"). To update it, run `tools/pages.sh`, commit `docs/`, and push only
+  when the user says push.
 - itch.io: the 2020 page "Poips!" is live; confirm its channel (`butler status`) before the first ship and do
   not rename it. Ports drop the old downloads on ship day. One ship a day through Coxswain.
 - Before any ship, remove the Defold source (`Poips/`, `pipes.piskel`, old `screenshots/`).
