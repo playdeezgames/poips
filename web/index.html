@@ -35,7 +35,7 @@
     const dpr = window.devicePixelRatio || 1;
     const foot = document.querySelector("footer");
     const room = foot && foot.offsetHeight ? foot.offsetHeight + 16 : 0;
-    zoom = Math.max(1, Math.floor(Math.min(innerWidth * dpr / W, (innerHeight - room) * dpr / H)));
+    zoom = Math.max(1, Math.floor(Math.min(document.documentElement.clientWidth * dpr / W, (innerHeight - room) * dpr / H)));
     cv.width = W * zoom; cv.height = H * zoom;
     cv.style.width = W * zoom / dpr + "px"; cv.style.height = H * zoom / dpr + "px";
     ctx.setTransform(zoom, 0, 0, zoom, 0, 0);

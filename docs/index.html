@@ -19,7 +19,7 @@
   Made in Odin by an AI agent (Claude Code) at the author's direction.<br>
   <a href="https://thegrumpygamedev.itch.io/">itch.io</a> · <a href="https://opengame.io/@thegrumpygamedev">opengame.io</a> · <a href="https://playdeezgames.github.io/oeuvre-of-splorr/">more games</a>
 </footer>
-<script type="text/javascript" src="odin.js?v=a886b11c2d"></script>
+<script type="text/javascript" src="odin.js?v=ad3342ab59"></script>
 <script>
   // Logical size matches W / H in src/web/main.odin. The backing store is drawn at the zoom, so lines are
   // smooth while the bitmap text stays crisp at a whole-number scale.
@@ -35,7 +35,7 @@
     const dpr = window.devicePixelRatio || 1;
     const foot = document.querySelector("footer");
     const room = foot && foot.offsetHeight ? foot.offsetHeight + 16 : 0;
-    zoom = Math.max(1, Math.floor(Math.min(innerWidth * dpr / W, (innerHeight - room) * dpr / H)));
+    zoom = Math.max(1, Math.floor(Math.min(document.documentElement.clientWidth * dpr / W, (innerHeight - room) * dpr / H)));
     cv.width = W * zoom; cv.height = H * zoom;
     cv.style.width = W * zoom / dpr + "px"; cv.style.height = H * zoom / dpr + "px";
     ctx.setTransform(zoom, 0, 0, zoom, 0, 0);
@@ -47,7 +47,7 @@
   // Bitmap font: m5x7, ASCII 32..126 in a 16x6 grid of 8x9 cells, 7 rows above the baseline.
   const FONT_W = 8, FONT_H = 9, FONT_BASE = 7;
   const font = new Image();
-  font.src = "font.png?v=a886b11c2d";
+  font.src = "font.png?v=ad3342ab59";
   const fontAdvance = [];
   const fontTinted = new Map();
   font.onload = () => {
@@ -230,7 +230,7 @@
 
   // Boards cleared and the best time (tenths of a second) at each size, and the last size, kept between visits.
   const SAVE = ["poips-cleared-0", "poips-cleared-1", "poips-cleared-2", "poips-best-0", "poips-best-1", "poips-best-2", "poips-size"];
-  odin.runWasm("game.wasm?v=a886b11c2d", null, {
+  odin.runWasm("game.wasm?v=ad3342ab59", null, {
     canvas: {
       clear_screen: (rgb) => { ctx.fillStyle = css(rgb); ctx.fillRect(0, 0, W, H); },
       poly,
