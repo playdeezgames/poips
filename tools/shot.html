@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- Screenshot harness (not shipped): plays the real build with real clicks to a named moment, for headless
+     Chrome's --screenshot. tools/make_shots.sh serves it beside the build as shot.html?scene=<name>. The
+     seed is fixed and the clock is stepped by qa_advance, so every run draws the same picture. -->
+<html><head><style>html,body{margin:0;background:#050a07;overflow:hidden}iframe{display:block;width:100vw;height:100vh;border:0}</style></head>
+<body><script src="board.js"></script><script>
+const scene = new URLSearchParams(location.search).get("scene");
+const LUCK = 0.37, SEED = Math.floor(LUCK * 2 ** 31) * 4096;
+// Compiling the wasm in the background lets headless Chrome's virtual clock run out first.
+const COMPILE_NOW = "WebAssembly.instantiate = async (bytes, imports) => { const module = new WebAssembly.Module(bytes); " +
+  "return { module, instance: new WebAssembly.Instance(module, imports) }; }; WebAssembly.instantiateStreaming = " +
+  "async (response, imports) => WebAssembly.instantiate(await (await response).arrayBuffer(), imports);";
+// Scene: size, share of the tiles put right, seconds a click takes, and how many right tiles to lock.
+const SCENES = { title: [1], start: [0, 0, 1, 0], play: [1, 0.5, 1.1, 7], big: [2, 0.62, 0.9, 12], won: [0, 1, 1.3, 0], cover: [1, 0.66, 1, 5] };
+const f = document.createElement("iframe");
+const play = () => {
+  const win = f.contentWindow, game = win.eval("ex()");
+  if (!game.qa_advance || !win.eval("fontAdvance.length")) return setTimeout(play, 20);
+  win.eval("cv.width = 1"); // nothing to draw until the moment is reached
+  const [size, share, secs, locks] = SCENES[scene], b = new Board(SEED);
+  const key = (code) => { win.dispatchEvent(new win.KeyboardEvent("keydown", { code })); game.qa_advance(0.1); };
+  for (let s = b.size; s !== size; s = b.size) { key(s < size ? "ArrowRight" : "ArrowLeft"); b.deal(s + Math.sign(size - s)); }
+  if (scene !== "title") {
+    key("Space");
+    const order = b.order(), n = Math.round(b.n * share);
+    for (const [k, i] of order.slice(0, n).entries()) {
+      for (const [x, y, button] of b.fix(i)) { game.click(x, y, button); game.qa_advance(secs); }
+      if (locks && k % Math.floor(n / locks) === 2 && !b.locked[i]) { game.click(...b.at(i), 1); game.qa_advance(0.3); }
+    }
+    if (n && n < b.n) game.hover(...b.at(order[n])); // the pointer waits on the next tile
+    if (scene === "won") game.qa_advance(0.7);
+  }
+  game.qa_advance(0.1);
+  const draw = () => { win.eval("fit()"); game.qa_advance(0); };
+  win.addEventListener("resize", draw); // Chrome resizes the window for the picture, which clears the canvas
+  draw();
+};
+fetch("index.html").then((r) => r.text()).then((page) => {
+  // No frames of its own, a fixed seed, nobody's saved times, and no footer in the picture.
+  f.srcdoc = page.replace("<head>", "<head><script>localStorage.clear(); Math.random = () => " + LUCK + "; Date.now = () => 0; requestAnimationFrame = () => 0; " + COMPILE_NOW + "<\/script><style>footer{display:none}</style>");
+  f.onload = play;
+  document.body.append(f);
+});
+</script></body></html>

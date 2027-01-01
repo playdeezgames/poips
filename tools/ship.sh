@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Prepares the itch.io html build: tests, a size-optimised web build, a zip. Pushes ONLY with --push.
 # Never commits, never deletes anything but its own zip. Usage: tools/ship.sh [--push]
-# Page: https://thegrumpygamedev.itch.io/poips (live since 2020). The channel name below is a guess:
-# confirm it with `butler status thegrumpygamedev/poips` before the first push, and never rename a live
-# channel. One ship a day, through Coxswain.
+# Page: https://thegrumpygamedev.itch.io/poips (live since 2020). It has no butler channel yet
+# (checked January 1, 2027): the first push makes `html`, and the 2020 uploads are then removed by hand. One ship a day, through Coxswain.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 TARGET="thegrumpygamedev/poips:html"
