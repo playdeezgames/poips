@@ -13,4 +13,4 @@ tools/build.sh
 python3 -m http.server -d build/web 8071
 ```
 
-The original 2020 Defold version is in `Poips/` (it comes out before the remake ships; git history keeps it).
+The original 2020 Defold version is in git history (last in commit `14e5fe0`, folder `Poips/`).
