@@ -1,4 +1,4 @@
-<!-- For January 2, 2027. DRAFT: not approved yet; posting it needs the user's yes on the day. Post type: Major
+<!-- For January 2, 2027. Approved by the user January 1, 2027 ("Approve all four"); posting it still needs the user's yes on the day. Post type: Major
      update or launch. Picture: assets/screenshots/03-play.png. -->
 
 # Poips!: the pipes are misrouted again

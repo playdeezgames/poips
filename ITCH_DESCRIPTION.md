@@ -1,4 +1,4 @@
-<!-- https://thegrumpygamedev.itch.io/poips (live since 2020). DRAFT, January 1, 2027: not approved yet. Nothing here
+<!-- https://thegrumpygamedev.itch.io/poips (live since 2020). Page copy and cover approved by the user January 1, 2027 ("Approve all four"). Nothing here
      is published by the repo. Everything from here to the settings section is the page copy. -->
 
 **Latest version:** https://playdeezgames.github.io/poips/
