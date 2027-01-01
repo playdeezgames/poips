@@ -62,4 +62,4 @@ The 2020 original was made without AI. The code, the graphics, the sounds and th
 - Pricing: the page asks "name your own price"; left as it is unless the user says otherwise.
 - External link: "Latest version (GitHub Pages)", https://playdeezgames.github.io/poips/
 - Cover: `assets/cover.png`. Screenshots: all of `assets/screenshots/`, in order, replacing the 2020 ones.
-- Gameplay video: the trailer, once it is on YouTube.
+- Gameplay video or trailer: https://www.youtube.com/watch?v=dJ8z3mbOrGw
