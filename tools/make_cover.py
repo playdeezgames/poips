@@ -27,6 +27,16 @@ def title(text, scale, color):
     return Image.new("RGB", mask.size, color), mask
 
 
+if "--banner" in sys.argv:  # OpenGame's 1920 by 1080, from a 2880 by 1350 picture (tools/make_art.sh)
+    banner = Image.new("RGB", (1920, 1080), BG)
+    banner.paste(scene.crop((373, 149, 2507, 1123)).resize((1920, 876), Image.LANCZOS), (0, 204))
+    picture, mask = title("POIPS!", 20, (242, 193, 78))
+    banner.paste(picture, ((1920 - mask.width) // 2, (204 - mask.height) // 2), mask)
+    out = os.path.join(ROOT, "assets", "opengame", "banner.png")
+    banner.save(out, optimize=True)
+    print("wrote", out)
+    sys.exit()
+
 cover = Image.new("RGB", (630, 500), BG)
 cover.paste(scene.crop((205, 66, 1715, 1044)).resize((630, 408), Image.LANCZOS), (0, 92))
 picture, mask = title("POIPS!", 9, (242, 193, 78))

@@ -26,6 +26,7 @@ Cell :: struct {
 
 Phase :: enum u8 {
 	Title,
+	About, // credits and the AI statement, from the title
 	Play,
 	Won,
 }
@@ -259,6 +260,16 @@ press :: proc(g: ^Game, cmd: Command) {
 		case .Turn, .Back, .Lock:
 			g.phase = .Play
 			sound(g, .Deal)
+		case .New:
+			g.phase = .About
+			sound(g, .Step)
+		}
+		return
+	case .About:
+		#partial switch cmd {
+		case .Turn, .Back, .Lock, .New:
+			g.phase = .Title
+			sound(g, .Step)
 		}
 		return
 	case .Won:

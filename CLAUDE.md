@@ -31,13 +31,20 @@ python3 -m http.server -d build/web 8071
 The browser pane throttles frames: `memory.exports.qa_advance(secs)` steps and draws, `press(cmd)` sends a
 command, `qa_nearly_solve()` sets every tile right but one (cursor on it; E then wins).
 
+## OpenGame (live January 2, 2027: https://opengame.io/g/rqbgq52vrb)
+
+- `opengame.json` holds the page details; `tools/opengame.sh` builds `build/opengame/`: the shipping build without
+  the footer (`pages:start` to `pages:end` in `web/index.html`), with the canvas filling the window. The credits
+  and the AI statement are on the title's About screen (N, or a click on its line).
+- `tools/make_art.sh` makes `assets/opengame/`: the banner and four gallery shots.
+- `opengame deploy` publishes by itself once review passes: it needs the user's yes every time.
+
 ## Rules (from the vault's `Home.md`, `/home/yermom/git/bok-of-splorr/splorr`)
 
 - Never `git push` or ship unless the user says so ("push" is `git push`; "ship" is itch.io).
 - GitHub Pages: live at https://playdeezgames.github.io/poips/, serving `master` `/docs` (since December 12,
   2026, the user's "Yes, set up Pages"). To update it, run `tools/pages.sh`, commit `docs/`, and push only
   when the user says push.
-- itch.io: the 2020 page "Poips!" is live and has no butler channel (checked January 1, 2027), so the first ship
-  makes `html`; the page's hand-uploaded 2020 files then come off. Ports drop the old downloads on ship day. One ship a day through Coxswain: booked for
-  January 2, 2027 (#70). No music (the user's word): effect sounds only.
+- itch.io: shipped January 2, 2027 (Coxswain #70): channels `html`, `linux`, `windows`, `mac`; the 2020 files are
+  gone. One ship a day through Coxswain. No music (the user's word): effect sounds only.
 - Vault note: `Games/Poips.md`.

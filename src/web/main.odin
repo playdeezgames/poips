@@ -108,9 +108,9 @@ click :: proc "c" (x, y: f32, button: i32) {
 				}
 			}
 		}
-		game.press(&state, .Turn)
+		game.press(&state, .New if y >= ABOUT_Y && y < TITLE_BOTTOM else .Turn)
 		return
-	case .Won:
+	case .About, .Won:
 		game.press(&state, .Turn)
 		return
 	case .Play:
@@ -377,13 +377,13 @@ draw_cell :: proc(i: int) {
 draw_table :: proc() {
 	bw, bh := f32(state.w), f32(state.h)
 	// A floor grid far below, then the table top.
-	for k in -10 ..= 26 {
+	for k in -24 ..= 40 {
 		x := f32(k)
-		draw_world_line({x, -2.5, -8}, {x, -2.5, 20}, FLOOR_LINE)
+		draw_world_line({x, -2.5, -12}, {x, -2.5, 24}, FLOOR_LINE)
 	}
-	for k in -8 ..= 20 {
+	for k in -12 ..= 24 {
 		z := f32(k)
-		draw_world_line({-10, -2.5, z}, {26, -2.5, z}, FLOOR_LINE)
+		draw_world_line({-24, -2.5, z}, {40, -2.5, z}, FLOOR_LINE)
 	}
 	draw_world_box({-0.5, -0.25, -0.5}, {bw + 0.5, 0, bh + 0.5}, BG, 1, FURNITURE)
 }
@@ -422,6 +422,8 @@ inside :: proc(q: [4][2]f32, x, y: f32) -> bool {
 
 STRIP_Y :: 187
 SIZE_Y :: 128
+ABOUT_Y :: 160 // the title's "about" line: a click from here to the panel's foot opens it
+TITLE_BOTTOM :: 172
 
 Button :: struct {
 	label: string,
@@ -445,6 +447,8 @@ draw :: proc() {
 	switch state.phase {
 	case .Title:
 		draw_title()
+	case .About:
+		draw_about()
 	case .Play:
 		draw_hud()
 	case .Won:
@@ -459,14 +463,15 @@ panel :: proc(x0, y0, x1, y1: f32) {
 }
 
 band :: proc(y0, y1: f32) {
-	pts := [8]f32{0, y0, W, y0, W, y1, 0, y1}
+	// Wider than the screen: the OpenGame build's canvas fills the window (tools/opengame.sh).
+	pts := [8]f32{-2 * W, y0, 3 * W, y0, 3 * W, y1, -2 * W, y1}
 	poly(&pts[0], 4, BG, 1, BG, false)
 }
 
 draw_hud :: proc() {
 	g := &state
-	band(0, 12)
-	if g.phase == .Play {band(STRIP_Y - 12, H)}
+	band(-H, 12)
+	if g.phase == .Play {band(STRIP_Y - 12, 2 * H)}
 	n := game.cell_count(g)
 	draw_text(4, 9, fmt.tprintf("LIT %d/%d", game.lit_count(g), n), TEXT, 1, false)
 	draw_text(W / 2, 9, fmt.tprintf("MOVES %d", g.moves), TEXT, 1, true)
@@ -484,7 +489,7 @@ draw_hud :: proc() {
 
 draw_title :: proc() {
 	g := &state
-	panel(30, 30, W - 30, 172)
+	panel(30, 30, W - 30, TITLE_BOTTOM)
 	draw_text(W / 2, 56, "POIPS!", AMBER, 2, true)
 	draw_text(W / 2, 74, "Turn the pipes until every tile", TEXT, 1, true)
 	draw_text(W / 2, 84, "lights up from the source.", TEXT, 1, true)
@@ -497,11 +502,25 @@ draw_title :: proc() {
 		poly(&pts[0], 4, AMBER if sel else BG, 0.25 if sel else 1, AMBER if sel else FLOOR_LINE, false)
 		draw_text(x, SIZE_Y, fmt.tprintf("%dx%d", game.SIZES[s][0], game.SIZES[s][1]), AMBER if sel else DIM, 1, true)
 	}
-	draw_text(W / 2, 146, "Left and Right pick a size", DIM, 1, true)
-	draw_text(W / 2, 160, "Press Space or click to start", HILITE if int(anim * 2) % 2 == 0 else TEXT, 1, true)
+	draw_text(W / 2, 143, "Left and Right pick a size", DIM, 1, true)
+	draw_text(W / 2, 155, "Press Space or click to start", HILITE if int(anim * 2) % 2 == 0 else TEXT, 1, true)
+	draw_text(W / 2, 168, "N, or click here: about", DIM, 1, true)
 	if g.cleared[g.size] > 0 {
 		draw_text(W / 2, 186, fmt.tprintf("Boards cleared %d   Best %s", g.cleared[g.size], clock(g.best[g.size])), DIM, 1, true)
 	}
+}
+
+draw_about :: proc() {
+	panel(30, 30, W - 30, TITLE_BOTTOM)
+	draw_text(W / 2, 54, "ABOUT", AMBER, 2, true)
+	draw_text(W / 2, 70, "Poips!, a SPLORR!! game by TheGrumpyGameDev:", TEXT, 1, true)
+	draw_text(W / 2, 80, "a remake of the 2020 pipe puzzle.", TEXT, 1, true)
+	draw_text(W / 2, 96, "Made with an AI agent, Claude Code. It wrote", TEXT, 1, true)
+	draw_text(W / 2, 106, "the code, drew the pictures, made the sounds and", TEXT, 1, true)
+	draw_text(W / 2, 116, "drafted the text, at the author's direction.", TEXT, 1, true)
+	draw_text(W / 2, 132, "Font: m5x7 by Daniel Linssen (CC0).", DIM, 1, true)
+	draw_text(W / 2, 142, "Built with Odin.", DIM, 1, true)
+	draw_text(W / 2, 162, "Space or click: back", HILITE if int(anim * 2) % 2 == 0 else TEXT, 1, true)
 }
 
 draw_won :: proc() {

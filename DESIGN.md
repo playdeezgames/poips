@@ -37,3 +37,5 @@
   strip's buttons act on the cursor. Gamepad: A turn right, B turn left, X lock, Back or Start new.
 - Boards cleared and the best time per size, and the last size, are kept in `localStorage`.
 - The original's Karmatic Arcade font is not used (licence unchecked, see the vault's Backports note).
+- January 2, 2027, for OpenGame: N on the title (or a click on its bottom line) opens an About screen with the credits
+  and the AI statement; the title's last lines moved up a little. The floor grid reaches further, so wide windows show no edge.

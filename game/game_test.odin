@@ -167,3 +167,19 @@ cursor_stays_on_board :: proc(t: ^testing.T) {
 	press(&g, .Down)
 	testing.expect_value(t, g.cursor, g.w + 1)
 }
+
+@(test)
+about_opens_from_the_title_and_goes_back :: proc(t: ^testing.T) {
+	g := new_game(5)
+	deal := g.cells
+	press(&g, .New)
+	testing.expect_value(t, g.phase, Phase.About)
+	press(&g, .Right) // no size picking from here
+	testing.expect_value(t, g.size, 1)
+	testing.expect_value(t, g.phase, Phase.About)
+	press(&g, .Lock)
+	testing.expect_value(t, g.phase, Phase.Title)
+	testing.expect(t, g.cells == deal, "the board behind the title is kept")
+	press(&g, .Lock)
+	testing.expect_value(t, g.phase, Phase.Play)
+}

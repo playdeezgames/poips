@@ -11,7 +11,7 @@ const COMPILE_NOW = "WebAssembly.instantiate = async (bytes, imports) => { const
   "return { module, instance: new WebAssembly.Instance(module, imports) }; }; WebAssembly.instantiateStreaming = " +
   "async (response, imports) => WebAssembly.instantiate(await (await response).arrayBuffer(), imports);";
 // Scene: size, share of the tiles put right, seconds a click takes, and how many right tiles to lock.
-const SCENES = { title: [1], start: [0, 0, 1, 0], play: [1, 0.5, 1.1, 7], big: [2, 0.62, 0.9, 12], won: [0, 1, 1.3, 0], cover: [1, 0.66, 1, 5] };
+const SCENES = { title: [1], start: [0, 0, 1, 0], play: [1, 0.5, 1.1, 7], big: [2, 0.62, 0.9, 12], won: [0, 1, 1.3, 0], cover: [1, 0.66, 1, 5], about: [1] };
 const f = document.createElement("iframe");
 const play = () => {
   const win = f.contentWindow, game = win.eval("ex()");
@@ -20,7 +20,8 @@ const play = () => {
   const [size, share, secs, locks] = SCENES[scene], b = new Board(SEED);
   const key = (code) => { win.dispatchEvent(new win.KeyboardEvent("keydown", { code })); game.qa_advance(0.1); };
   for (let s = b.size; s !== size; s = b.size) { key(s < size ? "ArrowRight" : "ArrowLeft"); b.deal(s + Math.sign(size - s)); }
-  if (scene !== "title") {
+  if (scene === "about") key("KeyN");
+  else if (scene !== "title") {
     key("Space");
     const order = b.order(), n = Math.round(b.n * share);
     for (const [k, i] of order.slice(0, n).entries()) {

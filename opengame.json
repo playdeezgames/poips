@@ -1,0 +1,13 @@
+{
+  "title": "Poips!",
+  "tagline": "Every pipe is facing the wrong way. Turn them until the whole board lights up from the source.",
+  "description": "A pipe-turning puzzle in wireframe 3D. Every tile has a piece of pipe on it, and every piece is facing the wrong way. Turn them until the whole board lights up from the source, which is the orange one. The crosses are fine: a cross fits every way, so it starts locked. Three sizes: 8 by 6, 12 by 9 and 16 by 12. That last one is 192 pipes. There is no hint and no undo; turning a pipe back is the undo. It keeps your best time for each size. Left click or Q turns left, right click or E turns right, and Space, middle click or Shift-click locks a tile. Arrows or WASD move, and N deals a new board. A gamepad works too. A remake of a 2020 puzzle by TheGrumpyGameDev, made with an AI agent (Claude Code), which wrote the code, drew the pictures, made the sounds and drafted the text at the author's direction.",
+  "genre": "puzzle-casual",
+  "kind": "game",
+  "controls": ["keyboard", "mouse", "gamepad"],
+  "players": "single",
+  "build": {
+    "command": "tools/opengame.sh",
+    "output": "build/opengame"
+  }
+}
